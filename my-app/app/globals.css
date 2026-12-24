@@ -2,41 +2,825 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Porcelain and Wedgwood blue.
+  Navy ink carries the text, Wedgwood blue the accents, gold only the ornament.
+*/
+:root {
+  --paper: #f6f7f9;
+  --paper-deep: #e8ecf2;
+  --ink: #15233f;
+  --ink-soft: #45526d;
+  --ink-mute: #626e87;
+  --ink-faint: #98a2b5;
+  --vein: #d2d9e4;
+  --jasper: #3a5a98;
+  --jasper-pale: #c4d1e5;
+  --gold: #a8843f;
+
+  --serif: var(--font-cardo), 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --incised: var(--font-titling), 'Trajan Pro', Georgia, serif;
+  --grotesk: var(--font-grotesk), 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --measure: 35rem;
+  --column: 44rem;
+  --spread: 60rem;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+
+  /* One Greek key unit, in gold: a single line that turns in on itself and back out. */
+}
+
 @layer base {
   html {
+    background: var(--paper);
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
 
   body {
-    font-family: var(--font-dm-sans), system-ui, sans-serif;
-    background: #fafaf9;
-    color: #1c1917;
-    line-height: 1.7;
-    font-weight: 300;
-    letter-spacing: -0.01em;
+    overflow-x: clip;
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    font-kerning: normal;
+    font-variant-numeric: oldstyle-nums proportional-nums;
   }
 
-  h1, h2, h3 {
-    font-family: var(--font-space-grotesk), system-ui, sans-serif;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+  h1,
+  h2,
+  h3 {
+    font-weight: 400;
   }
 
   a {
     color: inherit;
     text-decoration-line: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: #a8a29e;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--jasper-pale);
     transition: text-decoration-color 0.2s ease;
   }
 
   a:hover {
-    text-decoration-color: #1c1917;
+    text-decoration-color: var(--jasper);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--jasper);
+    outline-offset: 4px;
   }
 
   ::selection {
-    background: #e7e5e4;
+    background: var(--jasper);
+    color: var(--paper);
+  }
+
+  @media (max-width: 40rem) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- page frame ---------- */
+
+  .page {
+    padding: clamp(2.5rem, 7vw, 5rem) var(--gutter) 0;
+  }
+
+  .column {
+    max-width: var(--column);
+    margin-inline: auto;
+  }
+
+  .column-wide {
+    max-width: var(--spread);
+  }
+
+  /* ---------- the home page: a name, a line, and an index ---------- */
+
+  .home {
+    max-width: 40rem;
+    margin: clamp(2rem, 9vh, 6rem) auto 0;
+  }
+
+  .home-name {
+    margin: 0;
+    font-size: clamp(2.75rem, 7vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.012em;
+  }
+
+  .home-epithet {
+    margin: 0.9rem 0 0;
+    font-size: 1.3125rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .home-lede {
+    max-width: 34rem;
+    margin: 1.75rem 0 0;
+  }
+
+  /* The parts of the site, one to a line, set large enough to be the page's contents. */
+  .home-index {
+    list-style: none;
+    margin: 2.75rem 0 0;
+    padding: 0;
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
+    line-height: 1.3;
+  }
+
+  .home-link {
+    display: inline-block;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.18em;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+
+  .home-link:hover,
+  .home-link:focus-visible {
+    text-decoration-color: var(--jasper);
+  }
+
+  /* At the top of the home page, Mochi's card stands in for the name. */
+  .home .mochi {
+    margin: 0;
+  }
+
+  .home .mochi + .home-lede {
+    margin-top: 2.5rem;
+  }
+
+  /* Mochi's card, set down at a slight angle. It drifts a little, and straightens when you reach for it. */
+  .mochi {
+    max-width: 40rem;
+    margin: clamp(3.5rem, 8vw, 5rem) auto 0;
+  }
+
+  .mochi-float {
+    animation: mochi-drift 7s ease-in-out infinite alternate;
+  }
+
+  .mochi-card {
+    display: block;
+    transform: rotate(-2deg);
+    border-radius: 1.687% / 5.385%; /* the card's own 14px corners, at any width */
+    box-shadow: 0 1px 2px rgb(21 35 63 / 0.05), 0 14px 32px -16px rgb(21 35 63 / 0.3);
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .mochi-card:hover,
+  .mochi-card:focus-visible {
+    transform: rotate(0deg) translateY(-4px);
+    box-shadow: 0 2px 3px rgb(21 35 63 / 0.06), 0 26px 44px -20px rgb(21 35 63 / 0.34);
+  }
+
+  .mochi-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @keyframes mochi-drift {
+    from {
+      transform: translateY(0) rotate(-0.5deg);
+    }
+    to {
+      transform: translateY(-5px) rotate(0.5deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mochi-float {
+      animation: none;
+    }
+
+    .mochi-card {
+      transition: none;
+    }
+  }
+
+  /* A year of GitHub contributions, from paper to navy through Wedgwood blue. */
+  .contributions {
+    max-width: 40rem;
+    margin: clamp(4rem, 9vw, 6rem) auto 0;
+  }
+
+  .chart > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Hovering a day: a ring around it, and a note above with where the work went. */
+  .chart {
+    position: relative;
+  }
+
+  .chart-focus {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.2;
+    pointer-events: none;
+  }
+
+  .chart-note {
+    position: absolute;
+    z-index: 3;
+    width: max-content;
+    max-width: min(26rem, 90vw);
+    margin-top: -0.6rem;
+    padding: 0.5rem 0.75rem 0.55rem;
+    background: #fff;
+    border-radius: 0.6rem;
+    box-shadow: 0 1px 2px rgb(21 35 63 / 0.06), 0 10px 24px -12px rgb(21 35 63 / 0.32);
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+
+  .chart-orgs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.9rem;
+    margin: 0.2rem 0.45rem 0.45rem 0;
+  }
+
+  .chart-org {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.12rem 0.5rem 0.16rem;
+    border-radius: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .chart-org-supermemory {
+    background: rgb(42 109 244 / 0.12);
+    color: #1d4fb8;
+  }
+
+  .chart-org-aws {
+    background: rgb(255 153 0 / 0.16);
+    color: #8a5200;
+  }
+
+  .org-mark {
+    width: 0.85rem;
+    height: 0.7rem;
+    flex: none;
+  }
+
+  .org-mark-wide {
+    width: 1.55rem;
+    height: 0.95rem;
+  }
+
+  /* How much of the day's work went there, as a notification on the chip's corner. */
+  .chart-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.2rem;
+    height: 1.2rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: #fff;
+    background: #2a6df4;
+    box-shadow: 0 0 0 2px #fff;
+    transform: translate(45%, -45%);
+  }
+
+  .chart-org-aws .chart-count {
+    background: #c45f00;
+  }
+
+  .chart-org-supermemory .org-mark {
+    color: #2a6df4;
+  }
+
+  .chart-org-aws .org-mark {
+    color: #e88a00;
+  }
+
+  .chart-day {
+    display: block;
+    font-size: 0.9375rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .contributions-caption {
+    margin-top: 0.9rem;
+    font-size: 0.9375rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- sections ---------- */
+
+  .page-title {
+    margin: 0 0 2.5rem;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .section-more {
+    margin: 2.5rem 0 0;
+    text-align: center;
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+
+  .quiet {
+    margin: 0;
+    text-align: center;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- work: a ledger ---------- */
+
+  .ledger {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ledger-entry {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: baseline;
+  }
+
+  .ledger-entry + .ledger-entry {
+    margin-top: 2rem;
+  }
+
+  .ledger-when {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--ink-mute);
+  }
+
+  .ledger-place {
+    margin: 0 0 0.45rem;
+    line-height: 1;
+  }
+
+  /* Each place as it is on Mochi's card: its logo and name on a scrap of its own colour. */
+  .org-chip {
+    --org: var(--jasper);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    height: 1.6em;
+    padding: 0 0.53em;
+    border-radius: 0.47em;
+    background: color-mix(in srgb, var(--org) 13%, transparent);
+    font-family: var(--grotesk);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  a.org-chip:hover {
+    background: color-mix(in srgb, var(--org) 22%, transparent);
+  }
+
+  .org-chip .org-mark {
+    width: auto;
+    height: 0.8em;
+    color: var(--org);
+  }
+
+  .org-chip[data-org='aws'] {
+    --org: #ff9900;
+  }
+
+  .org-chip[data-org='supermemory'] {
+    --org: #2a6df4;
+  }
+
+  .org-chip[data-org='dell'] {
+    --org: #007db8;
+  }
+
+  /* ASU and its lab: maroon marks on ASU's gold. */
+  .org-chip[data-org='asu'],
+  .org-chip[data-org='semantic'] {
+    --org: #8c1d40;
+    background: rgb(255 198 39 / 0.3);
+  }
+
+  a.org-chip[data-org='asu']:hover,
+  a.org-chip[data-org='semantic']:hover {
+    background: rgb(255 198 39 / 0.45);
+  }
+
+  .org-chip[data-org='asu'] .org-mark {
+    height: 1.1em;
+  }
+
+  .ledger-title {
+    margin: 0;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .ledger-note {
+    max-width: var(--measure);
+    margin: 0.35rem 0 0;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 40rem) {
+    .ledger-entry {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- writing: a table of contents ---------- */
+
+  .toc {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc-entry + .toc-entry {
+    margin-top: 1.75rem;
+  }
+
+  .toc-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+
+  .toc-title {
+    font-style: italic;
+    font-size: 1.3125rem;
+    line-height: 1.35;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--vein);
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .toc-row:hover .toc-title {
+    text-decoration-color: currentColor;
+  }
+
+  .toc-leader {
+    flex: 1 1 2rem;
+    min-width: 2rem;
+    height: 0.25em;
+    background-image: radial-gradient(circle, var(--ink-faint) 0.7px, transparent 1px);
+    background-size: 0.4rem 0.25em;
+    background-repeat: repeat-x;
+    background-position: left center;
+  }
+
+  .toc-meta {
+    flex: none;
+    font-size: 0.9375rem;
+    color: var(--ink-mute);
+  }
+
+  .toc-note {
+    max-width: var(--measure);
+    margin: 0.3rem 0 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  /* On a phone there's no room for the leader, so where and when it ran goes under the title. */
+  @media (max-width: 40rem) {
+    .toc-row {
+      flex-wrap: wrap;
+      row-gap: 0.1rem;
+    }
+
+    .toc-leader {
+      display: none;
+    }
+
+    .toc-meta {
+      flex-basis: 100%;
+    }
+  }
+
+  /* ---------- reading ---------- */
+
+  .books {
+    list-style: none;
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+  }
+
+  .books li {
+    text-wrap: balance;
+  }
+
+  .books li + li {
+    margin-top: 0.6rem;
+  }
+
+  /* ---------- inner pages ---------- */
+
+  .running-head {
+    max-width: var(--column);
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+  }
+
+  /* Home and the sections, all in the same type. Only the page you're on is underlined. */
+  .running-name,
+  .site-nav a {
+    font-size: 1.0625rem;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.3em;
+    transition: color 0.2s, text-decoration-color 0.2s;
+  }
+
+  .running-name:hover,
+  .site-nav a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--jasper-pale);
+  }
+
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+  }
+
+  .site-nav [aria-current='page'],
+  .site-nav [aria-current='page']:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+
+  /* On a phone all five share one line, spread evenly across it. */
+  @media (max-width: 40rem) {
+    .running-head {
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+
+    .site-nav {
+      display: contents;
+    }
+  }
+
+  .page-title {
+    margin-top: clamp(3.5rem, 8vw, 5.5rem);
+    font-size: 3rem;
+  }
+
+  .page-intro {
+    margin: -1rem auto 3.5rem;
+    max-width: var(--measure);
+    text-align: center;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- an essay ---------- */
+
+  .article-head {
+    max-width: 40rem;
+    margin: clamp(3.5rem, 8vw, 5.5rem) auto 3.5rem;
+    text-align: center;
+  }
+
+  .article-title {
+    margin: 0;
+    font-size: clamp(2.25rem, 5vw, 3rem);
+    line-height: 1.12;
+  }
+
+  .article-subtitle {
+    margin: 1rem 0 0;
+    font-style: italic;
+    font-size: 1.3125rem;
+    color: var(--ink-soft);
+  }
+
+  .article-date {
+    margin: 1.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--ink-mute);
+  }
+
+  .article-back {
+    max-width: var(--measure);
+    margin: 4rem auto 0;
+    font-size: 1rem;
+  }
+
+  .prose {
+    max-width: var(--measure);
+    margin-inline: auto;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol {
+    margin: 1.1em 0;
+  }
+
+  .prose h2 {
+    margin: 2.75em 0 0.75em;
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  .prose h3 {
+    margin: 2.25em 0 0.5em;
+    font-size: 1.3125rem;
+    font-style: italic;
+  }
+
+  .prose ul,
+  .prose ol {
+    padding-left: 1.25em;
+  }
+
+  .prose ul {
+    list-style: disc;
+  }
+
+  .prose ol {
+    list-style: decimal;
+  }
+
+  .prose li + li {
+    margin-top: 0.35em;
+  }
+
+  .prose li::marker {
+    color: var(--ink-mute);
+  }
+
+  .prose strong {
+    font-weight: 700;
+  }
+
+  .prose blockquote {
+    margin: 1.5em 0;
+    padding-left: 1.25em;
+    border-left: 1px solid var(--vein);
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .prose code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    padding: 0.1em 0.3em;
+    background: var(--paper-deep);
+    font-variant-numeric: normal;
+  }
+
+  .prose pre {
+    margin: 1.75em 0;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    background: var(--paper-deep);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    hyphens: none;
+    overflow-wrap: normal;
+  }
+
+  .prose pre code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  /* A section break is a plain hairline across the measure. */
+  .prose hr {
+    margin: 3.5em 0;
+    border: 0;
+    border-top: 1px solid var(--vein);
+  }
+
+  .prose img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .prose table {
+    width: 100%;
+    margin: 1.75em 0;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 0.4em 0.75em 0.4em 0;
+    border-bottom: 1px solid var(--vein);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose th {
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  /* ---------- colophon ---------- */
+
+  .colophon {
+    max-width: var(--column);
+    margin: clamp(5rem, 12vw, 8rem) auto 0;
+    padding: 2.5rem 0 3.5rem;
+    border-top: 1px solid var(--vein);
+    text-align: center;
+  }
+
+  /* On the home page the rule spans the same column as the index above it. */
+  .home ~ .colophon {
+    max-width: 40rem;
+  }
+
+  .colophon-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.75rem;
+    font-size: 1rem;
+  }
+}
+
+/* ---------- the page, and the home page's opening ---------- */
+
+@layer components {
+  .page {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hidden until the intro takes it over, with its squares drawn above it. */
+  html.intro-pending main.page {
+    opacity: 0;
+  }
+
+  .intro-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 }

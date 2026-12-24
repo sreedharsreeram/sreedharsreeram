@@ -9,14 +9,17 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-dm-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-space-grotesk)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-cardo)', 'Georgia', 'serif'],
+        incised: ['var(--font-titling)', 'Georgia', 'serif'],
       },
       colors: {
-        ink: '#1c1917',
-        'ink-dim': '#78716c',
-        'ink-faint': '#a8a29e',
-        surface: '#fafaf9',
+        paper: '#f6f7f9',
+        'paper-deep': '#e8ecf2',
+        ink: '#15233f',
+        'ink-soft': '#45526d',
+        vein: '#d2d9e4',
+        jasper: '#3a5a98',
+        gold: '#a8843f',
       },
     },
   },

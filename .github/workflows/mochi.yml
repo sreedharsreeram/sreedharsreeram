@@ -8,6 +8,10 @@ permissions:
 jobs:
   mochi:
     runs-on: ubuntu-latest
+    env:
+      # Optional: a token that can read the org repositories, private ones included. Without it the
+      # site keeps the last my-app/content/activity.json that was committed.
+      ACTIVITY_TOKEN: ${{ secrets.ACTIVITY_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - name: draw him
@@ -17,9 +21,15 @@ jobs:
           python3 mochi/card.py --user "${{ github.repository_owner }}" --name "Sreeram Sreedhar" --out mochi \
             --role "researcher at supermemory" --logo mochi/supermemory.svg --color "#2a6df4" \
             --role "full-stack developer at Cloud Innovation Center, ASU" --logo mochi/aws.svg --color "#ff9900"
+      - name: note where each day's work went
+        if: env.ACTIVITY_TOKEN != '' && hashFiles('my-app/scripts/activity.mjs') != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.ACTIVITY_TOKEN }}
+        run: cd my-app && node scripts/activity.mjs
       - name: save him if he changed
         run: |
           pictures=(mochi/mochi-light.svg mochi/mochi-dark.svg)
+          if [ -f my-app/content/activity.json ]; then pictures+=(my-app/content/activity.json); fi
           git add "${pictures[@]}"
           if git diff --cached --quiet -- "${pictures[@]}"; then echo "he hasn't changed"; exit 0; fi
           git config user.name "github-actions[bot]"

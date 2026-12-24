@@ -1,32 +1,62 @@
+import type { Metadata, Viewport } from 'next';
+import { Arrival } from '@/components/Arrival';
+import { Cardo, Castoro_Titling, Hanken_Grotesk } from 'next/font/google';
+import { siteUrl } from '@/lib/url';
 import './globals.css';
-import { DM_Sans, Space_Grotesk } from 'next/font/google';
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-dm-sans',
-  weight: ['300', '400', '500'],
+// Cardo: a book face drawn for classicists, with full Greek.
+const cardo = Cardo({
+  subsets: ['latin', 'greek'],
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cardo',
+  display: 'swap',
 });
 
-const spaceGrotesk = Space_Grotesk({
+// Castoro Titling: Roman capitals drawn for large lettering, used for the inscriptions.
+const titling = Castoro_Titling({
   subsets: ['latin'],
-  variable: '--font-space-grotesk',
-  weight: ['300', '500', '700'],
+  weight: '400',
+  variable: '--font-titling',
+  display: 'swap',
 });
 
-export const metadata = {
-  title: 'Sreeram Sreedhar',
-  description: 'Personal website of Sreeram Sreedhar',
+// Hanken Grotesk: the face on Mochi's card, for the places on the work page so they match it.
+const grotesk = Hanken_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-grotesk',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Sreeram Sreedhar',
+    template: '%s — Sreeram Sreedhar',
+  },
+  description:
+    'Sreeram Sreedhar is a researcher at Supermemory, a full-stack developer at the AWS Cloud Innovation Center at ASU, and a photographer.',
+  openGraph: {
+    title: 'Sreeram Sreedhar',
+    description: 'Researcher, photographer.',
+    images: ['/images/portrait.jpg'],
+  },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: '#F6F7F9',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${dmSans.variable} ${spaceGrotesk.variable}`}>
+    <html
+      lang="en"
+      className={`${cardo.variable} ${titling.variable} ${grotesk.variable}`}
+      suppressHydrationWarning // the home page marks <html> before React loads, to hold back its intro
+    >
+      <body>
         {children}
+        <Arrival />
       </body>
     </html>
   );

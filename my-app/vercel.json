@@ -3,5 +3,6 @@
     "env": {
       "NEXT_PUBLIC_ESLINT_DISABLE": "true"
     }
-  }
+  },
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
 }
